@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mutashi Frequency Healing - Công cụ phát tần số chữa lành Solfeggio, Brainwave, và Noise Colors">
+    <title>Mutashi Frequency Healing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: rgba(20, 20, 35, 0.7);
+            --bg-glass: rgba(255, 255, 255, 0.04);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-primary: #e8e8f0;
+            --text-secondary: #8888a0;
+            --text-muted: #55556a;
+            --accent-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-orange: #f97316;
+            --accent-red: #ef4444;
+            --accent-pink: #ec4899;
+            --accent-indigo: #6366f1;
+            --glow-purple: rgba(139, 92, 246, 0.3);
+            --glow-blue: rgba(59, 130, 246, 0.3);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-orbs {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .bg-orbs .orb {
+            position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.15;
+            animation: float 20s ease-in-out infinite;
+        }
+        .bg-orbs .orb:nth-child(1) { width: 500px; height: 500px; background: var(--accent-purple); top: -10%; left: -5%; animation-delay: 0s; }
+        .bg-orbs .orb:nth-child(2) { width: 400px; height: 400px; background: var(--accent-blue); top: 50%; right: -10%; animation-delay: -7s; }
+        .bg-orbs .orb:nth-child(3) { width: 350px; height: 350px; background: var(--accent-cyan); bottom: -5%; left: 30%; animation-delay: -14s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        .app-container {
+            position: relative; z-index: 1;
+            max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px;
+        }
+
+        /* Header */
+        .app-header {
+            text-align: center; padding: 40px 0 32px;
+        }
+        .app-header .logo {
+            font-size: 14px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--accent-purple); margin-bottom: 8px;
+        }
+        .app-header h1 {
+            font-size: clamp(28px, 5vw, 42px); font-weight: 800;
+            background: linear-gradient(135deg, #c084fc, #818cf8, #38bdf8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; line-height: 1.2;
+        }
+        .app-header .subtitle {
+            color: var(--text-secondary); font-size: 15px; margin-top: 8px; font-weight: 300;
+        }
+
+        /* Now Playing Bar */
+        .now-playing {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-xl);
+            padding: 20px 28px;
+            margin-bottom: 32px;
+            backdrop-filter: blur(20px);
+            display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+            transition: all 0.5s ease;
+            min-height: 88px;
+        }
+        .now-playing.active {
+            border-color: rgba(139, 92, 246, 0.3);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.1);
+        }
+
+        .np-visualizer {
+            width: 48px; height: 48px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; position: relative;
+        }
+        .np-visualizer .wave-bars {
+            display: flex; align-items: center; gap: 3px; height: 20px;
+        }
+        .np-visualizer .wave-bars span {
+            width: 3px; background: white; border-radius: 2px;
+            animation: none; opacity: 0.4;
+        }
+        .now-playing.active .wave-bars span {
+            animation: waveBar 0.6s ease-in-out infinite alternate; opacity: 1;
+        }
+        .wave-bars span:nth-child(1) { height: 8px; animation-delay: 0s; }
+        .wave-bars span:nth-child(2) { height: 16px; animation-delay: 0.15s; }
+        .wave-bars span:nth-child(3) { height: 12px; animation-delay: 0.3s; }
+        .wave-bars span:nth-child(4) { height: 18px; animation-delay: 0.1s; }
+        .wave-bars span:nth-child(5) { height: 10px; animation-delay: 0.25s; }
+
+        @keyframes waveBar {
+            0% { transform: scaleY(0.4); } 100% { transform: scaleY(1); }
+        }
+
+        .np-info { flex: 1; min-width: 150px; }
+        .np-info .np-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .np-info .np-title { font-size: 18px; font-weight: 600; margin-top: 2px; }
+        .np-info .np-freq {
+            font-family: 'JetBrains Mono', monospace; font-size: 14px;
+            color: var(--accent-cyan); margin-top: 2px;
+        }
+
+        .np-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+        .np-timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px; color: var(--text-primary);
+            min-width: 65px; text-align: center;
+        }
+
+        .btn-stop {
+            padding: 10px 24px; border-radius: var(--radius-md);
+            border: 1px solid var(--accent-red);
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-red); font-weight: 600; font-size: 14px;
+            cursor: pointer; transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-stop:hover { background: rgba(239, 68, 68, 0.3); }
+
+        /* Volume */
+        .volume-control {
+            display: flex; align-items: center; gap: 10px;
+        }
+        .volume-control label { font-size: 18px; cursor: pointer; }
+        .volume-control input[type="range"] {
+            -webkit-appearance: none; width: 100px; height: 4px;
+            background: var(--border-glass); border-radius: 2px; outline: none;
+        }
+        .volume-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 16px; height: 16px;
+            border-radius: 50%; background: var(--accent-purple); cursor: pointer;
+            box-shadow: 0 0 8px var(--glow-purple);
+        }
+
+        /* Timer Select */
+        .timer-select {
+            padding: 8px 12px; border-radius: var(--radius-sm);
+            background: var(--bg-glass); border: 1px solid var(--border-glass);
+            color: var(--text-primary); font-size: 13px;
+            font-family: 'Inter', sans-serif; cursor: pointer; outline: none;
+        }
+        .timer-select option { background: var(--bg-secondary); }
+
+        /* Sections */
+        .section { margin-bottom: 36px; }
+        .section-header {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 16px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+        .section-header .icon { font-size: 22px; }
+        .section-header h2 { font-size: 18px; font-weight: 700; }
+        .section-header .badge {
+            font-size: 11px; padding: 3px 10px; border-radius: 20px;
+            background: rgba(139, 92, 246, 0.15); color: var(--accent-purple);
+            font-weight: 600; margin-left: auto;
+        }
+
+        /* Frequency Grid */
+        .freq-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+        }
+
+        .freq-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            backdrop-filter: blur(12px);
+            position: relative; overflow: hidden;
+        }
+        .freq-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: var(--card-accent, var(--accent-purple));
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .freq-card:hover { border-color: rgba(255,255,255,0.12); transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        .freq-card:hover::before { opacity: 1; }
+        .freq-card.playing {
+            border-color: var(--card-accent, var(--accent-purple));
+            box-shadow: 0 0 20px color-mix(in srgb, var(--card-accent, var(--accent-purple)) 25%, transparent);
+        }
+        .freq-card.playing::before { opacity: 1; }
+
+        .freq-card .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .freq-card .card-hz {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px; font-weight: 700;
+            color: var(--card-accent, var(--accent-purple));
+        }
+        .freq-card .card-chakra {
+            font-size: 11px; padding: 2px 8px; border-radius: 12px;
+            background: rgba(255,255,255,0.06); color: var(--text-secondary);
+        }
+        .freq-card .card-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .freq-card .card-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+        .freq-card .card-play-icon {
+            position: absolute; right: 16px; bottom: 16px;
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--bg-glass); border: 1px solid var(--border-glass);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; transition: all 0.3s;
+        }
+        .freq-card:hover .card-play-icon {
+            background: var(--card-accent, var(--accent-purple));
+            border-color: var(--card-accent, var(--accent-purple));
+        }
+        .freq-card.playing .card-play-icon {
+            background: var(--accent-red); border-color: var(--accent-red);
+        }
+
+        /* Waveform selection */
+        .waveform-selector {
+            display: flex; gap: 6px; margin-top: 10px;
+        }
+        .waveform-btn {
+            padding: 4px 10px; border-radius: 6px; font-size: 11px;
+            border: 1px solid var(--border-glass); background: var(--bg-glass);
+            color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .waveform-btn.active, .waveform-btn:hover {
+            background: rgba(139, 92, 246, 0.2); color: var(--accent-purple);
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+
+        /* Binaural info */
+        .binaural-note {
+            display: flex; align-items: flex-start; gap: 8px;
+            background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.15);
+            border-radius: var(--radius-md); padding: 14px 18px;
+            margin-bottom: 16px; font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+        }
+        .binaural-note .note-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+
+        /* Footer */
+        .app-footer {
+            text-align: center; padding: 40px 0 20px;
+            color: var(--text-muted); font-size: 12px;
+            border-top: 1px solid var(--border-glass); margin-top: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .app-container { padding: 16px 12px 40px; }
+            .now-playing { padding: 16px; gap: 12px; }
+            .np-timer { font-size: 18px; }
+            .freq-grid { grid-template-columns: 1fr; }
+            .np-controls { width: 100%; justify-content: space-between; }
+        }
+
+        /* Scroll bar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-glass); border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="bg-orbs">
+    <div class="orb"></div><div class="orb"></div><div class="orb"></div>
+</div>
+
+<div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+        <div class="logo">Mutashi</div>
+        <h1>Frequency Healing</h1>
+        <p class="subtitle">Tạo tần số chữa lành trực tiếp bằng Web Audio API — không cần tải file</p>
+    </header>
+
+    <!-- Now Playing -->
+    <div class="now-playing" id="nowPlaying">
+        <div class="np-visualizer">
+            <div class="wave-bars"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="np-info">
+            <div class="np-label">Đang phát</div>
+            <div class="np-title" id="npTitle">Chọn tần số để bắt đầu</div>
+            <div class="np-freq" id="npFreq"></div>
+        </div>
+        <div class="np-controls">
+            <div class="volume-control">
+                <label title="Âm lượng">🔊</label>
+                <input type="range" id="volumeSlider" min="0" max="100" value="30" title="Âm lượng">
+            </div>
+            <select class="timer-select" id="timerSelect" title="Hẹn giờ">
+                <option value="0">♾️ Liên tục</option>
+                <option value="5">5 phút</option>
+                <option value="10">10 phút</option>
+                <option value="15">15 phút</option>
+                <option value="20">20 phút</option>
+                <option value="30" selected>30 phút</option>
+                <option value="60">1 giờ</option>
+                <option value="120">2 giờ</option>
+                <option value="480">8 giờ</option>
+            </select>
+            <div class="np-timer" id="npTimer">--:--</div>
+            <button class="btn-stop" id="btnStop" onclick="stopAll()">⏹ Dừng</button>
+        </div>
+    </div>
+
+    <!-- Waveform Selector -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap;">
+        <span style="font-size:13px;color:var(--text-secondary);">Dạng sóng:</span>
+        <div class="waveform-selector" id="waveformSelector">
+            <button class="waveform-btn active" data-wave="sine" onclick="setWaveform('sine',this)">Sine ∿</button>
+            <button class="waveform-btn" data-wave="triangle" onclick="setWaveform('triangle',this)">Triangle △</button>
+            <button class="waveform-btn" data-wave="square" onclick="setWaveform('square',this)">Square □</button>
+            <button class="waveform-btn" data-wave="sawtooth" onclick="setWaveform('sawtooth',this)">Sawtooth ⩘</button>
+        </div>
+        <span style="font-size:11px;color:var(--text-muted);">Sine = mềm mại nhất, khuyến nghị cho healing</span>
+    </div>
+
+    <!-- SOLFEGGIO -->
+    <section class="section">
+        <div class="section-header">
+            <span class="icon">🎵</span>
+            <h2>Solfeggio Frequencies</h2>
+            <span class="badge">9 tần số</span>
+        </div>
+        <div class="freq-grid" id="solfeggioGrid"></div>
+    </section>
+
+    <!-- BRAINWAVE BINAURAL -->
+    <section class="section">
+        <div class="section-header">
+            <span class="icon">🧠</span>
+            <h2>Brainwave Binaural Beats</h2>
+            <span class="badge">Cần tai nghe</span>
+        </div>
+        <div class="binaural-note">
+            <span class="note-icon">🎧</span>
+            <div><strong>Binaural Beats yêu cầu tai nghe:</strong> Tai trái và tai phải sẽ nhận 2 tần số khác nhau. Não bộ tổng hợp thành tần số chênh lệch (VD: 200 Hz trái + 210 Hz phải → não nghe 10 Hz Alpha). Không có headphones = không có hiệu quả.</div>
+        </div>
+        <div class="freq-grid" id="brainwaveGrid"></div>
+    </section>
+
+    <!-- SPECIAL FREQUENCIES -->
+    <section class="section">
+        <div class="section-header">
+            <span class="icon">✨</span>
+            <h2>Tần Số Đặc Biệt</h2>
+            <span class="badge">Khoa học + Truyền thống</span>
+        </div>
+        <div class="freq-grid" id="specialGrid"></div>
+    </section>
+
+    <!-- NOISE COLORS -->
+    <section class="section">
+        <div class="section-header">
+            <span class="icon">🌊</span>
+            <h2>Noise Colors</h2>
+            <span class="badge">Focus & Sleep</span>
+        </div>
+        <div class="freq-grid" id="noiseGrid"></div>
+    </section>
+
+    <footer class="app-footer">
+        <p>Mutashi Frequency Healing Tool — Powered by Web Audio API</p>
+        <p style="margin-top:6px;">⚠️ Không thay thế điều trị y khoa. Sử dụng âm lượng thấp để bảo vệ thính giác.</p>
+    </footer>
+</div>
+
+<script>
+// ======================== DATA ========================
+const SOLFEGGIO = [
+    { hz: 174, name: 'Healing', desc: 'Giảm đau tự nhiên, thư giãn cơ bắp', chakra: 'Pain Relief', color: '#ef4444' },
+    { hz: 285, name: 'Regeneration', desc: 'Tái tạo tế bào, hỗ trợ miễn dịch', chakra: 'Recovery', color: '#f97316' },
+    { hz: 396, name: 'Liberation', desc: 'Giải phóng sợ hãi, tội lỗi tiềm thức', chakra: 'Root 🔴', color: '#dc2626' },
+    { hz: 417, name: 'Change', desc: 'Xóa năng lượng tiêu cực, chữa lành trauma', chakra: 'Sacral 🟠', color: '#ea580c' },
+    { hz: 528, name: 'Miracle Tone ⭐', desc: 'Giảm cortisol, tăng oxytocin, hỗ trợ DNA', chakra: 'Solar 🟡', color: '#eab308' },
+    { hz: 639, name: 'Connection', desc: 'Hài hòa quan hệ, tăng đồng cảm', chakra: 'Heart 💚', color: '#16a34a' },
+    { hz: 741, name: 'Purification', desc: 'Thanh lọc tế bào, detox, kích thích trực giác', chakra: 'Throat 🔵', color: '#2563eb' },
+    { hz: 852, name: 'Intuition ⭐', desc: 'Mental clarity, kích hoạt trực giác, giảm lo âu', chakra: 'Third Eye 🟣', color: '#7c3aed' },
+    { hz: 963, name: 'Divine', desc: 'Kích hoạt tuyến tùng, kết nối ý thức vũ trụ', chakra: 'Crown ⚪', color: '#a855f7' },
+];
+
+const BRAINWAVE = [
+    { hz: 2, name: 'Delta — Ngủ Sâu', desc: 'Sóng 2 Hz: Hồi phục, Growth Hormone, ngủ sâu nhất', base: 200, color: '#1e3a5f' },
+    { hz: 4, name: 'Theta — Thiền Sâu', desc: 'Sóng 4 Hz: Sáng tạo, REM, xử lý cảm xúc', base: 200, color: '#4c1d95' },
+    { hz: 6, name: 'Theta — Meditation', desc: 'Sóng 6 Hz: Thiền định, relaxation sâu', base: 200, color: '#6d28d9' },
+    { hz: 10, name: 'Alpha — Flow State', desc: 'Sóng 10 Hz: Thư giãn tỉnh táo, học tập hiệu quả', base: 200, color: '#059669' },
+    { hz: 14, name: 'Beta Thấp — Focus', desc: 'Sóng 14 Hz: Tập trung nhẹ, tỉnh táo bình tĩnh', base: 200, color: '#d97706' },
+    { hz: 40, name: 'Gamma — Peak ⭐', desc: 'Sóng 40 Hz: MIT Alzheimer research, trí nhớ, insight', base: 200, color: '#b91c1c' },
+];
+
+const SPECIAL = [
+    { hz: 7.83, name: 'Schumann Resonance', desc: 'Nhịp tim Trái Đất — Grounding, đồng bộ circadian', type: 'binaural', base: 200, color: '#14b8a6' },
+    { hz: 40, name: '40 Hz Gamma Pure', desc: 'Tần số MIT — Bảo vệ não, tăng nhận thức (pure tone)', type: 'tone', color: '#f43f5e' },
+    { hz: 111, name: '111 Hz — Sacred', desc: 'Tần số Đền thờ Malta — Thiền cổ đại, altered state', type: 'tone', color: '#8b5cf6' },
+    { hz: 432, name: '432 Hz — Universe', desc: 'Tần số vũ trụ — Ấm hơn 440 Hz, giảm HR 4.79 bpm', type: 'tone', color: '#0ea5e9' },
+    { hz: 440, name: '440 Hz — Standard A', desc: 'La chuẩn quốc tế (ISO) — So sánh với 432 Hz', type: 'tone', color: '#64748b' },
+    { hz: 136.1, name: 'OM Frequency', desc: 'Tần số OM truyền thống Ấn Độ — Thiền mantra', type: 'tone', color: '#f59e0b' },
+];
+
+const NOISES = [
+    { id: 'white', name: 'White Noise 🤍', desc: 'Đều mọi tần số — Mask tiếng ồn, tinnitus, focus', color: '#94a3b8' },
+    { id: 'pink', name: 'Pink Noise 🩷', desc: 'Bass mạnh hơn — Deep sleep, memory, ADHD-friendly', color: '#f472b6' },
+    { id: 'brown', name: 'Brown Noise 🤎', desc: 'Bass rất sâu — Yên tĩnh tâm trí, ADHD, focus sâu', color: '#a16207' },
+];
+
+// ======================== AUDIO ENGINE ========================
+let audioCtx = null;
+let currentNodes = [];
+let currentPlaying = null;
+let selectedWaveform = 'sine';
+let timerInterval = null;
+let remainingSeconds = 0;
+
+function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+}
+
+function getVolume() {
+    return document.getElementById('volumeSlider').value / 100;
+}
+
+function stopAll() {
+    currentNodes.forEach(node => {
+        try {
+            if (node.stop) node.stop();
+            if (node.disconnect) node.disconnect();
+        } catch(e) {}
+    });
+    currentNodes = [];
+    currentPlaying = null;
+    document.getElementById('nowPlaying').classList.remove('active');
+    document.getElementById('npTitle').textContent = 'Chọn tần số để bắt đầu';
+    document.getElementById('npFreq').textContent = '';
+    document.getElementById('npTimer').textContent = '--:--';
+    document.querySelectorAll('.freq-card.playing').forEach(c => c.classList.remove('playing'));
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    const mins = parseInt(document.getElementById('timerSelect').value);
+    if (mins === 0) {
+        remainingSeconds = -1; // infinite
+        document.getElementById('npTimer').textContent = '♾️';
+        return;
+    }
+    remainingSeconds = mins * 60;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) { stopAll(); return; }
+        updateTimerDisplay();
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    if (remainingSeconds < 0) { document.getElementById('npTimer').textContent = '♾️'; return; }
+    const m = Math.floor(remainingSeconds / 60);
+    const s = remainingSeconds % 60;
+    document.getElementById('npTimer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function playTone(hz, name, cardEl) {
+    stopAll();
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = selectedWaveform;
+    osc.frequency.value = hz;
+    gain.gain.value = getVolume() * 0.5;
+    // Fade in
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(getVolume() * 0.5, ctx.currentTime + 0.5);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    currentNodes = [osc, gain];
+    currentPlaying = { type: 'tone', hz, gain };
+    updateNowPlaying(name, `${hz} Hz · ${selectedWaveform}`, cardEl);
+    startTimer();
+}
+
+function playBinaural(targetHz, baseHz, name, cardEl) {
+    stopAll();
+    const ctx = getAudioCtx();
+    const vol = getVolume() * 0.4;
+
+    // Left ear
+    const oscL = ctx.createOscillator();
+    const gainL = ctx.createGain();
+    const panL = ctx.createStereoPanner();
+    oscL.type = 'sine';
+    oscL.frequency.value = baseHz;
+    gainL.gain.value = 0;
+    gainL.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.5);
+    panL.pan.value = -1;
+    oscL.connect(gainL).connect(panL).connect(ctx.destination);
+    oscL.start();
+
+    // Right ear
+    const oscR = ctx.createOscillator();
+    const gainR = ctx.createGain();
+    const panR = ctx.createStereoPanner();
+    oscR.type = 'sine';
+    oscR.frequency.value = baseHz + targetHz;
+    gainR.gain.value = 0;
+    gainR.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.5);
+    panR.pan.value = 1;
+    oscR.connect(gainR).connect(panR).connect(ctx.destination);
+    oscR.start();
+
+    currentNodes = [oscL, gainL, panL, oscR, gainR, panR];
+    currentPlaying = { type: 'binaural', hz: targetHz, gainL, gainR };
+    updateNowPlaying(name, `${targetHz} Hz binaural · L:${baseHz} Hz · R:${baseHz + targetHz} Hz`, cardEl);
+    startTimer();
+}
+
+function playNoise(noiseType, name, cardEl) {
+    stopAll();
+    const ctx = getAudioCtx();
+    const bufferSize = ctx.sampleRate * 4; // 4 seconds
+    const buffer = ctx.createBuffer(2, bufferSize, ctx.sampleRate);
+    const vol = getVolume();
+
+    for (let ch = 0; ch < 2; ch++) {
+        const data = buffer.getChannelData(ch);
+        if (noiseType === 'white') {
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        } else if (noiseType === 'pink') {
+            let b0=0, b1=0, b2=0, b3=0, b4=0, b5=0, b6=0;
+            for (let i = 0; i < bufferSize; i++) {
+                const w = Math.random() * 2 - 1;
+                b0 = 0.99886*b0 + w*0.0555179;
+                b1 = 0.99332*b1 + w*0.0750759;
+                b2 = 0.96900*b2 + w*0.1538520;
+                b3 = 0.86650*b3 + w*0.3104856;
+                b4 = 0.55000*b4 + w*0.5329522;
+                b5 = -0.7616*b5 - w*0.0168980;
+                data[i] = (b0+b1+b2+b3+b4+b5+b6+w*0.5362) * 0.11;
+                b6 = w * 0.115926;
+            }
+        } else { // brown
+            let last = 0;
+            for (let i = 0; i < bufferSize; i++) {
+                const w = Math.random() * 2 - 1;
+                last = (last + (0.02 * w)) / 1.02;
+                data[i] = last * 3.5;
+            }
+        }
+    }
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.linearRampToValueAtTime(vol * 0.6, ctx.currentTime + 1);
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+
+    currentNodes = [source, gain];
+    currentPlaying = { type: 'noise', noiseType, gain };
+    updateNowPlaying(name, `${noiseType} noise`, cardEl);
+    startTimer();
+}
+
+function updateNowPlaying(title, freq, cardEl) {
+    document.getElementById('nowPlaying').classList.add('active');
+    document.getElementById('npTitle').textContent = title;
+    document.getElementById('npFreq').textContent = freq;
+    document.querySelectorAll('.freq-card.playing').forEach(c => c.classList.remove('playing'));
+    if (cardEl) cardEl.classList.add('playing');
+}
+
+// Volume change in real-time
+document.getElementById('volumeSlider').addEventListener('input', function() {
+    if (!currentPlaying) return;
+    const v = this.value / 100;
+    const ctx = getAudioCtx();
+    if (currentPlaying.type === 'tone') {
+        currentPlaying.gain.gain.linearRampToValueAtTime(v * 0.5, ctx.currentTime + 0.1);
+    } else if (currentPlaying.type === 'binaural') {
+        currentPlaying.gainL.gain.linearRampToValueAtTime(v * 0.4, ctx.currentTime + 0.1);
+        currentPlaying.gainR.gain.linearRampToValueAtTime(v * 0.4, ctx.currentTime + 0.1);
+    } else if (currentPlaying.type === 'noise') {
+        currentPlaying.gain.gain.linearRampToValueAtTime(v * 0.6, ctx.currentTime + 0.1);
+    }
+});
+
+function setWaveform(w, btn) {
+    selectedWaveform = w;
+    document.querySelectorAll('.waveform-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+// ======================== RENDER CARDS ========================
+function createCard(data, onClick) {
+    const card = document.createElement('div');
+    card.className = 'freq-card';
+    card.style.setProperty('--card-accent', data.color || 'var(--accent-purple)');
+    card.innerHTML = `
+        <div class="card-top">
+            <span class="card-hz">${data.hz || ''} ${data.hz ? 'Hz' : ''}</span>
+            ${data.chakra ? `<span class="card-chakra">${data.chakra}</span>` : ''}
+        </div>
+        <div class="card-name">${data.name}</div>
+        <div class="card-desc">${data.desc}</div>
+        <div class="card-play-icon">▶</div>
+    `;
+    card.addEventListener('click', () => onClick(card));
+    return card;
+}
+
+// Solfeggio
+const solGrid = document.getElementById('solfeggioGrid');
+SOLFEGGIO.forEach(s => {
+    solGrid.appendChild(createCard(s, (card) => playTone(s.hz, `${s.hz} Hz — ${s.name}`, card)));
+});
+
+// Brainwave
+const bwGrid = document.getElementById('brainwaveGrid');
+BRAINWAVE.forEach(b => {
+    bwGrid.appendChild(createCard(b, (card) => playBinaural(b.hz, b.base, `${b.name} (${b.hz} Hz)`, card)));
+});
+
+// Special
+const spGrid = document.getElementById('specialGrid');
+SPECIAL.forEach(s => {
+    spGrid.appendChild(createCard(s, (card) => {
+        if (s.type === 'binaural') playBinaural(s.hz, s.base, `${s.hz} Hz — ${s.name}`, card);
+        else playTone(s.hz, `${s.hz} Hz — ${s.name}`, card);
+    }));
+});
+
+// Noise
+const noGrid = document.getElementById('noiseGrid');
+NOISES.forEach(n => {
+    const data = { name: n.name, desc: n.desc, color: n.color, hz: '' };
+    noGrid.appendChild(createCard(data, (card) => playNoise(n.id, n.name, card)));
+});
+
+// Keyboard shortcut
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' || e.key === ' ') { e.preventDefault(); stopAll(); }
+});
+</script>
+
+</body>
+</html>
